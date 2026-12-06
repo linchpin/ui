@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/linchpin/ui/compare/v1.3.0...v1.4.0) (2026-12-06)
+
+
+### Features ✨
+
+* **LINCHPIN-6449:** Let the sidebar menu sort its sections into headed groups ([cf59468](https://github.com/linchpin/ui/commit/cf594680c7d84720a429c095cc36652771242c75))
+* **LINCHPIN-6449:** Let the sidebar menu sort its sections into headed groups ([1d4ef17](https://github.com/linchpin/ui/commit/1d4ef172eb2958565a1dd3e942a08796391400c1))
+* **MANTLE-676:** Add an outline tone to StatusBadge ([4723ca8](https://github.com/linchpin/ui/commit/4723ca85b76f03e88428ea15fb9905c445892c55))
+* **MANTLE-676:** Add an outline tone; keep failed steps' icons in ordered checklists ([2929d9a](https://github.com/linchpin/ui/commit/2929d9a641fe49d5a132a7310ade243b3dbb4924))
+
+
+### Bug Fixes 🐛
+
+* **MANTLE-677:** Keep a failed step's icon in an ordered checklist ([95518bb](https://github.com/linchpin/ui/commit/95518bb1ff23a858255e77dac49d5cffbef87dcf))
+
 ## [1.3.0](https://github.com/linchpin/ui/compare/v1.2.1...v1.3.0) (2026-11-18)
 
 
