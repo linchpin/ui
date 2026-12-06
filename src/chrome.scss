@@ -440,6 +440,33 @@ $lp-aside-width: 300px;
 		}
 	}
 
+	/*
+	 * A grouped menu: each group a heading and its list, with more room between
+	 * groups than between the rows inside one, so the grouping reads before
+	 * the headings do.
+	 */
+	&__nav-groups {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wpds-dimension-gap-lg);
+	}
+
+	&__nav-group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wpds-dimension-gap-xs);
+	}
+
+	// Inset by the rows' own padding, so a heading starts where its rows do.
+	&__nav-group-label {
+		padding: 0 var(--wpds-dimension-padding-md);
+		font-size: var(--wpds-typography-font-size-xs);
+		font-weight: var(--wpds-typography-font-weight-emphasis);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--wpds-color-foreground-content-neutral-weak);
+	}
+
 	&__nav-item {
 		display: flex;
 		align-items: center;
@@ -567,6 +594,7 @@ $lp-aside-width: 300px;
 
 		&__nav:not(.is-open) > &__nav-header,
 		&__nav:not(.is-open) > &__nav-list,
+		&__nav:not(.is-open) > &__nav-groups,
 		&__nav:not(.is-open) > &__nav-footer {
 			display: none;
 		}

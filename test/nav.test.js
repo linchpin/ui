@@ -355,4 +355,117 @@ describe( 'LinchpinAdminNav on a narrow screen', () => {
 		);
 		expect( nav ).not.toHaveClass( 'is-open' );
 	} );
+
+	describe( 'with groups', () => {
+		const GROUPS = [
+			{
+				name: 'portal',
+				label: 'Client portal',
+				items: [
+					{ name: 'general', label: 'General', href: '?s=general' },
+					{
+						name: 'welcome',
+						label: 'Client welcome',
+						href: '?s=welcome',
+					},
+				],
+			},
+			{
+				name: 'pricing',
+				label: 'Pricing',
+				items: [
+					{
+						name: 'services',
+						label: 'Services & rates',
+						href: '?s=services',
+					},
+				],
+			},
+		];
+
+		it( 'renders each group as a list named by its heading', () => {
+			render(
+				<Frame>
+					<LinchpinAdminNav groups={ GROUPS } current="general" />
+				</Frame>
+			);
+
+			const pricing = screen.getByRole( 'list', { name: 'Pricing' } );
+
+			expect(
+				within( pricing ).getByRole( 'link', {
+					name: 'Services & rates',
+				} )
+			).toHaveAttribute( 'href', '?s=services' );
+			expect(
+				within(
+					screen.getByRole( 'list', { name: 'Client portal' } )
+				).getAllByRole( 'link' )
+			).toHaveLength( 2 );
+		} );
+
+		it( 'keeps the headings out of the page outline', () => {
+			render(
+				<Frame>
+					<LinchpinAdminNav groups={ GROUPS } current="general" />
+				</Frame>
+			);
+
+			expect(
+				screen.queryByRole( 'heading', { name: 'Pricing' } )
+			).toBeNull();
+		} );
+
+		it( 'finds the current section in any group', () => {
+			render(
+				<Frame>
+					<LinchpinAdminNav groups={ GROUPS } current="services" />
+				</Frame>
+			);
+
+			expect(
+				screen.getByRole( 'link', { name: 'Services & rates' } )
+			).toHaveAttribute( 'aria-current', 'page' );
+			expect(
+				screen.getByRole( 'button', { name: 'Menu: Services & rates' } )
+			).toBeInTheDocument();
+		} );
+
+		it( 'routes in-app from a grouped row', async () => {
+			const onNavigate = vi.fn();
+
+			render(
+				<Frame>
+					<LinchpinAdminNav
+						groups={ GROUPS }
+						current="general"
+						onNavigate={ onNavigate }
+					/>
+				</Frame>
+			);
+
+			await userEvent.click(
+				screen.getByRole( 'link', { name: 'Client welcome' } )
+			);
+
+			expect( onNavigate ).toHaveBeenCalledWith(
+				'welcome',
+				expect.anything()
+			);
+		} );
+
+		it( 'folds every group behind the toggle, which controls them', () => {
+			const { container } = render(
+				<Frame>
+					<LinchpinAdminNav groups={ GROUPS } current="general" />
+				</Frame>
+			);
+
+			const groups = container.querySelector( '.lp-admin__nav-groups' );
+
+			expect(
+				screen.getByRole( 'button', { name: 'Menu: General' } )
+			).toHaveAttribute( 'aria-controls', groups.id );
+		} );
+	} );
 } );

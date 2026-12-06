@@ -41,11 +41,18 @@ import { useAdminContext } from '../context';
  * for itself: an `@wordpress/icons` export is an `<svg viewBox>` with no
  * width, and a flex row gives that no space at all.
  *
+ * A menu long enough to need sorting passes `groups` instead of `items`: the
+ * same rows, under a heading each, and each group a list named by its heading,
+ * so a screen reader announces "Pricing, list, 2 items" rather than one long
+ * run of links. The headings are labels, not page headings: the page owns the
+ * heading outline, and a sidebar that added its own levels would break it.
+ *
  * The design system still has no vertical navigation component; when it grows
  * one, this is the file that changes.
  *
  * @param {Object}    props                 Props.
  * @param {Array}     props.items           `[ { name, label, href, icon, badge, disabled } ]`. `icon` is an `@wordpress/icons` export, a plugin's own component, or a dashicon name.
+ * @param {Array}     [props.groups]        `[ { name, label, items } ]`, in place of `items`: the same rows under a heading each. Each group's list is named by its heading.
  * @param {string}    [props.current]       The active item's `name`. Falls back to matching `currentHref`.
  * @param {string}    [props.currentHref]   The active item's `href`.
  * @param {Function}  [props.onNavigate]    Called with `( name, event )` for in-app routing. Modifier-clicks are left to the browser.
@@ -58,6 +65,7 @@ import { useAdminContext } from '../context';
  */
 export default function LinchpinAdminNav( {
 	items = [],
+	groups,
 	current,
 	currentHref,
 	onNavigate,
@@ -96,7 +104,40 @@ export default function LinchpinAdminNav( {
 			? item.name === current
 			: item.href === currentHref;
 
-	const currentItem = items.find( isCurrent );
+	const currentItem = (
+		groups ? groups.flatMap( ( group ) => group.items ?? [] ) : items
+	).find( isCurrent );
+
+	/**
+	 * One row of the menu.
+	 *
+	 * @param {Object} item The item.
+	 * @return {Element} The row.
+	 */
+	const renderItem = ( item ) => (
+		<li key={ item.name ?? item.href }>
+			<Link
+				href={ item.href }
+				className="lp-admin__nav-item"
+				aria-current={ isCurrent( item ) ? 'page' : undefined }
+				aria-disabled={ item.disabled ? 'true' : undefined }
+				onClick={ ( event ) => {
+					handleClick( event, item, onNavigate );
+					setIsOpen( false );
+				} }
+			>
+				{ item.icon && (
+					<span className="lp-admin__nav-icon" aria-hidden="true">
+						<Icon icon={ item.icon } size={ 24 } />
+					</span>
+				) }
+				<span className="lp-admin__nav-label">{ item.label }</span>
+				{ item.badge !== undefined && (
+					<span className="lp-admin__nav-badge">{ item.badge }</span>
+				) }
+			</Link>
+		</li>
+	);
 
 	return (
 		<nav
@@ -130,41 +171,37 @@ export default function LinchpinAdminNav( {
 
 			{ header && <div className="lp-admin__nav-header">{ header }</div> }
 
-			<ul className="lp-admin__nav-list" id={ listId }>
-				{ items.map( ( item ) => (
-					<li key={ item.name ?? item.href }>
-						<Link
-							href={ item.href }
-							className="lp-admin__nav-item"
-							aria-current={
-								isCurrent( item ) ? 'page' : undefined
-							}
-							aria-disabled={ item.disabled ? 'true' : undefined }
-							onClick={ ( event ) => {
-								handleClick( event, item, onNavigate );
-								setIsOpen( false );
-							} }
-						>
-							{ item.icon && (
+			{ groups ? (
+				<div className="lp-admin__nav-groups" id={ listId }>
+					{ groups.map( ( group, index ) => {
+						const labelId = `${ listId }-group-${ index }`;
+
+						return (
+							<div
+								className="lp-admin__nav-group"
+								key={ group.name ?? group.label }
+							>
 								<span
-									className="lp-admin__nav-icon"
-									aria-hidden="true"
+									className="lp-admin__nav-group-label"
+									id={ labelId }
 								>
-									<Icon icon={ item.icon } size={ 24 } />
+									{ group.label }
 								</span>
-							) }
-							<span className="lp-admin__nav-label">
-								{ item.label }
-							</span>
-							{ item.badge !== undefined && (
-								<span className="lp-admin__nav-badge">
-									{ item.badge }
-								</span>
-							) }
-						</Link>
-					</li>
-				) ) }
-			</ul>
+								<ul
+									className="lp-admin__nav-list"
+									aria-labelledby={ labelId }
+								>
+									{ ( group.items ?? [] ).map( renderItem ) }
+								</ul>
+							</div>
+						);
+					} ) }
+				</div>
+			) : (
+				<ul className="lp-admin__nav-list" id={ listId }>
+					{ items.map( renderItem ) }
+				</ul>
+			) }
 
 			{ footer && <div className="lp-admin__nav-footer">{ footer }</div> }
 		</nav>
