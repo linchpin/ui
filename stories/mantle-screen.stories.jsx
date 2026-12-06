@@ -104,6 +104,15 @@ function ClientCard() {
  * screen for its subsections. Both are links — a section should be
  * bookmarkable and survive a save.
  */
+/**
+ * The same sections sorted under headings, the way a menu long enough to need
+ * sorting passes them.
+ */
+const GROUPS = [
+	{ name: 'site', label: 'Site', items: SECTIONS.slice( 0, 4 ) },
+	{ name: 'manage', label: 'Manage', items: SECTIONS.slice( 4 ) },
+];
+
 export default {
 	title: 'Chrome/Admin screen with a menu',
 	parameters: { layout: 'fullscreen' },
@@ -117,13 +126,19 @@ export default {
 };
 
 /**
- * @param {Object}  props         Props.
- * @param {string}  [props.start] The section to open on.
- * @param {boolean} [props.aside] Render the help column as well.
- * @param {Object}  [props.brand] The plugin's brand. Omit for Linchpin's own.
+ * @param {Object}  props           Props.
+ * @param {string}  [props.start]   The section to open on.
+ * @param {boolean} [props.aside]   Render the help column as well.
+ * @param {Object}  [props.brand]   The plugin's brand. Omit for Linchpin's own.
+ * @param {boolean} [props.grouped] Sort the menu into headed groups.
  * @return {Element} The screen.
  */
-function Screen( { start = 'security', aside = false, brand } ) {
+function Screen( {
+	start = 'security',
+	aside = false,
+	brand,
+	grouped = false,
+} ) {
 	const [ current, setCurrent ] = useState( start );
 	const section = SECTIONS.find( ( item ) => item.name === current );
 	const tabs = SUBSECTIONS[ current ];
@@ -138,7 +153,8 @@ function Screen( { start = 'security', aside = false, brand } ) {
 				label="About Mantle"
 				nav={
 					<LinchpinAdminNav
-						items={ SECTIONS }
+						items={ grouped ? undefined : SECTIONS }
+						groups={ grouped ? GROUPS : undefined }
 						current={ current }
 						onNavigate={ setCurrent }
 						header={ <ClientCard /> }
@@ -203,6 +219,11 @@ export const MenuAndTabs = {
 export const MenuOnly = {
 	name: 'Menu, no subsections',
 	render: () => <Screen start="dashboard" />,
+};
+
+export const GroupedMenu = {
+	name: 'Menu in headed groups',
+	render: () => <Screen start="security" grouped />,
 };
 
 export const MenuAndHelpColumn = {

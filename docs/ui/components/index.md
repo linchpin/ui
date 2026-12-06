@@ -11,7 +11,7 @@ Everything the package exports, and which part of the screen it owns.
 | `<LinchpinAdminFrame>` | The root. Seeds the `ThemeProvider` from the brand, publishes identity/brand/links on context, and does the wp-admin gutter dance. | `plugin`, `brand`, `links`, `topBar`, `cornerRadius`, `isRoot` |
 | `<LinchpinAdminTopBar>` | The brand bar: plugin logo left, version and Linchpin mark right. | `logo`, `logoAlt`, `version`, `status` |
 | `<LinchpinAdminPage>` | The page header and body — a wrapper around core's `Page`. | `title`, `subTitle`, `breadcrumbs`, `badges`, `visual`, `actions`, `navigation`, `headingLevel`, `hasPadding`, `components` |
-| `<LinchpinAdminNav>` | The vertical section menu down the left. Items may carry an icon and a badge. | `items`, `current`, `currentHref`, `onNavigate`, `linkComponent`, `header`, `footer`, `ariaLabel` |
+| `<LinchpinAdminNav>` | The vertical section menu down the left. Items may carry an icon and a badge, and may be sorted into headed groups. | `items` or `groups`, `current`, `currentHref`, `onNavigate`, `linkComponent`, `header`, `footer`, `ariaLabel` |
 | `<LinchpinBreadcrumbs>` | The trail above a nested screen. | `items`, `headingLevel`, `linkComponent`, `ariaLabel` |
 | `<AdminRouter>` | Follows links within one screen without reloading it. | `onChange` |
 | `<AdminLink>` | An `<a>` that stays on the screen when it can. | `href`, `replace` |
@@ -202,6 +202,24 @@ The plugin supplies the artwork — this is the agency's chrome, not an icon set
 form it has: an `@wordpress/icons` export, a component of its own, or a dashicon name. All
 three are sized to a 24px box and painted in the row's own colour, so the selected row gets an
 inverted icon without being told.
+
+A menu long enough to need sorting passes `groups` in place of `items`: the same rows, under
+a heading each.
+
+```jsx
+const GROUPS = [
+	{ name: 'portal', label: 'Client portal', items: [ GENERAL, WELCOME, ROLLOUT ] },
+	{ name: 'pricing', label: 'Pricing', items: [ SERVICES, PACKAGES ] },
+];
+
+<LinchpinAdminNav groups={ GROUPS } current={ current } onNavigate={ setCurrent } />;
+```
+
+Each group renders as its own list, named by its heading, so a screen reader announces
+"Pricing, list, 2 items" rather than one long run of links. The headings are labels rather
+than `<h2>`s: the page owns the heading outline, and a sidebar that added levels of its own
+would break it. `current` finds its row in any group, and the narrow-screen toggle folds every
+group at once.
 
 Note the nesting is the other way round from a screen with no menu, where the page wraps the
 layout. Both are fine: they are independent components, and which contains which is decided
