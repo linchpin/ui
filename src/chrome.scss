@@ -1484,7 +1484,9 @@ $lp-aside-width: 300px;
 	padding: var(--wpds-dimension-padding-md);
 }
 
-.lp-admin__attention-heading {
+// Two classes, to outrank @wordpress/ui's `:is(h1, …, h6)` rule on the
+// popover's Title.
+.lp-admin__attention-card .lp-admin__attention-heading {
 	margin: 0 0 var(--wpds-dimension-gap-sm);
 	font-size: var(--wpds-typography-font-size-md);
 	font-weight: var(--wpds-typography-font-weight-emphasis);
