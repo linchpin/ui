@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/linchpin/ui/compare/v1.6.0...v1.7.0) (2026-12-11)
+
+
+### Features ✨
+
+* **LINCHPIN-6529:** Add AttentionMarker, which says what needs attention and how to fix it ([f95b40e](https://github.com/linchpin/ui/commit/f95b40ebee6f2d05ac19e58ad2e375380bd05af5))
+* **LINCHPIN-6529:** Add AttentionMarker, which says what needs attention and how to fix it ([64dab91](https://github.com/linchpin/ui/commit/64dab91efa2c2e282c94ffe64c6d4beff65abb65))
+
 ## [1.6.0](https://github.com/linchpin/ui/compare/v1.5.0...v1.6.0) (2026-12-11)
 
 
