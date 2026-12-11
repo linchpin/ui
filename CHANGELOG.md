@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.1](https://github.com/linchpin/ui/compare/v1.7.0...v1.7.1) (2026-12-11)
+
+
+### Bug Fixes 🐛
+
+* **LINCHPIN-6529:** Keep the attention card heading at body size ([d7852a9](https://github.com/linchpin/ui/commit/d7852a9e34780f3f7c3e734588484d201f1d906a))
+* **LINCHPIN-6529:** Keep the attention card heading at body size ([6926c4e](https://github.com/linchpin/ui/commit/6926c4eb2a434990a1b6721663ed1526febefce1))
+
 ## [1.7.0](https://github.com/linchpin/ui/compare/v1.6.0...v1.7.0) (2026-12-11)
 
 
