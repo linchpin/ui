@@ -200,7 +200,124 @@ describe( 'Board', () => {
 	} );
 } );
 
+describe( 'Board, dragging', () => {
+	const linked = ( company ) => (
+		<BoardCard
+			title={ <a href={ `#${ company.id }` }>{ company.name }</a> }
+			media={ <img src="/logo.png" alt="" /> }
+		/>
+	);
+
+	it( 'lets a card be picked up when the board takes drops', () => {
+		const { container } = render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ linked }
+				dropFor={ () => ( { label: 'Move it' } ) }
+				onDrop={ vi.fn() }
+			/>
+		);
+
+		const cards = container.querySelectorAll( '.lp-admin__board-card' );
+
+		expect( cards.length ).toBe( 3 );
+		cards.forEach( ( card ) => {
+			expect( card ).toHaveAttribute( 'draggable', 'true' );
+			expect( card ).toHaveClass( 'is-draggable' );
+		} );
+	} );
+
+	it( 'keeps the links and images inside a card from starting a drag of their own', () => {
+		const { container } = render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ linked }
+				dropFor={ () => ( { label: 'Move it' } ) }
+				onDrop={ vi.fn() }
+			/>
+		);
+
+		container
+			.querySelectorAll(
+				'.lp-admin__board-card a, .lp-admin__board-card img'
+			)
+			.forEach( ( inner ) =>
+				expect( inner ).toHaveAttribute( 'draggable', 'false' )
+			);
+	} );
+
+	it( 'is read only without a drop handler', () => {
+		const { container } = render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ linked }
+				dropFor={ () => ( { label: 'Move it' } ) }
+			/>
+		);
+
+		container
+			.querySelectorAll( '.lp-admin__board-card' )
+			.forEach( ( card ) => {
+				expect( card ).not.toHaveAttribute( 'draggable' );
+				expect( card ).not.toHaveClass( 'is-draggable' );
+			} );
+		expect(
+			container.querySelector( '.lp-admin__board-card a' )
+		).not.toHaveAttribute( 'draggable' );
+	} );
+} );
+
 describe( 'BoardCard', () => {
+	it( 'puts a logo beside the title, hidden from assistive technology', () => {
+		const { container } = render(
+			<BoardCard
+				title="Harbor and Pine"
+				media={ <img src="/logo.png" alt="" /> }
+				meta="Portland, Maine"
+			/>
+		);
+
+		const media = container.querySelector( '.lp-admin__board-card-media' );
+
+		expect( media ).toHaveAttribute( 'aria-hidden', 'true' );
+		expect( media.querySelector( 'img' ) ).toHaveAttribute(
+			'src',
+			'/logo.png'
+		);
+		expect(
+			container.querySelector( '.lp-admin__board-card-heading' )
+		).toHaveTextContent( 'Harbor and PinePortland, Maine' );
+	} );
+
+	it( 'takes a link for its title, beside a link in its footer', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES.slice( 1, 2 ) }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => (
+					<BoardCard
+						title={ <a href="#company">{ company.name }</a> }
+						footer={ <a href="#next">Send a proposal</a> }
+					/>
+				) }
+			/>
+		);
+
+		expect(
+			screen.getByRole( 'link', { name: 'Harbor and Pine' } )
+		).toHaveAttribute( 'href', '#company' );
+		expect(
+			screen.getByRole( 'link', { name: 'Send a proposal' } )
+		).toHaveAttribute( 'href', '#next' );
+	} );
+
 	it( 'draws only the parts it is given', () => {
 		const { container } = render(
 			<BoardCard

@@ -135,5 +135,8 @@
     "*.scss": [
       "npx wp-scripts lint-style"
     ]
+  },
+  "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.1"
   }
 }

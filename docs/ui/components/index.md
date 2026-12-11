@@ -19,7 +19,7 @@ Everything the package exports, and which part of the screen it owns.
 | `<FactList>` | Read-only label and value pairs. | `items`, `layout` |
 | `<StatusBadge>`, `<StatusBadges>` | A status as a toned pill: one vocabulary for every plugin. | `tone`, `description`, `quiet`, `size`, `isGoing` |
 | `<Checklist>` | Things to check, each leading with its status: what was found and what to do. | `items`, `statuses`, `marker`, `ordered`, `groups`, `sortByStatus`, `summary`, `isLoading` |
-| `<Board>`, `<BoardCard>` | Items in columns, a column for each stage: companies by how far along they are, work by where it is. Read only. | `columns`, `items`, `getItemColumn`, `renderItem`, `getItemHref`, `onClickItem`, `headingLevel`, `emptyLabel`, `isLoading` |
+| `<Board>`, `<BoardCard>` | Items in columns, a column for each stage: companies by how far along they are, work by where it is. Read only, or draggable between columns where the caller says a move means something. | `columns`, `items`, `getItemColumn`, `renderItem`, `getItemHref`, `onClickItem`, `dropFor`, `onDrop`, `headingLevel`, `emptyLabel`, `isLoading`; the card's `title`, `media`, `meta`, `badges`, `footer` |
 | `<FeatureList>` | What something does: icon, name and sentence per line, with no tile around each. | `items`, `columns`, `headingLevel` |
 | `<LinchpinAdminLayout>` | The body: up to three columns — menu, work, help. | `nav`, `sidebar`, `label` |
 | `<SettingsCard>` | A section of a settings screen: heading, one sentence, controls. | `title`, `description`, `headingLevel`, `actions`, `size` |
@@ -441,9 +441,10 @@ for a label alone. `actions` takes more than one.
 ### Boards
 
 `<Board>` lays items out in columns, a column for each stage they can be at: companies by how far
-along their onboarding is, tasks by where the work is. It is read only. `getItemColumn` reads which
-column an item is in from what is true about it, so a card is shown where it is and is never
-dragged there. An item whose column is not on the board is left off it.
+along their onboarding is, tasks by where the work is. `getItemColumn` reads which column an item
+is in from what is true about it, so a card shows where it is; dragging one (below) asks the caller
+to do what the move means, and the card follows. An item whose column is not on the board is left
+off it.
 
 `columns` is `[ { key, label, description, preview } ]`, in order. A `description` sits under the
 heading, and `preview` shows that many cards with a button for the rest. Each heading carries the
@@ -453,8 +454,24 @@ readable minimum, scroll sideways past it, and stack on a phone.
 A card is a link with `getItemHref` (an `AdminLink`, or `linkComponent`), a button with
 `onClickItem`, and plain content with neither. `renderItem` draws what is inside it, usually a
 `<BoardCard>`: a `title`, a muted `meta` line, `badges`, and a `footer` ruled off from the rest.
-Every part but the title is optional. A whole card is the link, so keep anything interactive out of
-it: no buttons, and no badge with a `description`, whose tooltip trigger is focusable.
+Every part but the title is optional. `media` puts a logo or avatar beside the title and the line
+under it; it is decorative and hidden from assistive technology, so the title has to say who it is.
+
+Give it `dropFor` and `onDrop` and its cards can be dragged to another column.
+`dropFor( item, columnKey )` says whether a column takes the item, returning `{ label }` (what
+dropping it there does, shown in the column while the card is over the board) or `null` where it may
+not land. Those columns dim while a card is in the air. `onDrop( item, columnKey, drop )` does it.
+The board never moves the card itself: where an item is afterwards still comes from
+`getItemColumn`, so the caller decides what a move means (a status written, a screen opened) and the
+board follows the records. Dragging needs a pointer, so make whatever a drop does reachable another
+way too, such as a link on the card. A `linkComponent` has to forward its ref for its cards to be
+picked up; `AdminLink` does. The drag is Atlassian's Pragmatic drag and drop, the package's one
+runtime dependency.
+
+A card that is a link holds nothing interactive: no buttons, and no badge with a `description`,
+whose tooltip trigger is focusable. A card with more than one place to go is not a link itself.
+Leave out `getItemHref` and `onClickItem`, make the `title` a link to the item, and put the other
+link where it belongs, such as the next step in the `footer`.
 
 ```jsx
 <Board

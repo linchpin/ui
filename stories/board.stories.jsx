@@ -1,4 +1,9 @@
 /**
+ * External dependencies
+ */
+import { useState } from 'react';
+
+/**
  * Internal dependencies
  */
 import {
@@ -85,9 +90,27 @@ const COMPANIES = [
 	},
 ];
 
+/**
+ * A square logo for the story, in the company's colour.
+ *
+ * @param {string} colour A CSS colour.
+ * @return {string} A data URI.
+ */
+const logo = ( colour ) =>
+	`data:image/svg+xml,${ encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="${ colour }"/><circle cx="16" cy="16" r="7" fill="#fff"/></svg>`
+	) }`;
+
+const LOGOS = {
+	2: logo( '#1b4475' ),
+	3: logo( '#c900ae' ),
+	5: logo( '#3fc1d0' ),
+};
+
 const company = ( item ) => (
 	<BoardCard
 		title={ item.name }
+		media={ LOGOS[ item.id ] && <img src={ LOGOS[ item.id ] } alt="" /> }
 		meta={ `${ item.days } ${
 			1 === item.days ? 'day' : 'days'
 		} in this stage` }
@@ -121,6 +144,86 @@ export const Onboarding = {
 			renderItem={ company }
 		/>
 	),
+};
+
+/**
+ * The cards are not links; the title leads to the company, and the footer to
+ * the screen that does its next step.
+ */
+export const LinkedTitleAndNextStep = {
+	render: () => (
+		<Board
+			label="Companies by stage"
+			columns={ STAGES }
+			items={ COMPANIES }
+			getItemColumn={ ( item ) => item.stage }
+			renderItem={ ( item ) => (
+				<BoardCard
+					title={
+						<a href={ `#company-${ item.id }` }>{ item.name }</a>
+					}
+					media={
+						LOGOS[ item.id ] && (
+							<img src={ LOGOS[ item.id ] } alt="" />
+						)
+					}
+					footer={
+						<a href={ `#next-${ item.id }` }>
+							{ `Next: ${ item.next }` }
+						</a>
+					}
+				/>
+			) }
+		/>
+	),
+};
+
+const ORDER = STAGES.map( ( stage ) => stage.key );
+
+/**
+ * Forward one stage at a time, never back, and never into Agreed, which is the
+ * client's to reach. The real board decides the same from its own records.
+ *
+ * @param {Object} item   The company.
+ * @param {string} column The column it would land in.
+ * @return {Object|null} What a drop there does.
+ */
+const dropFor = ( item, column ) => {
+	if ( 'agreed' === column ) {
+		return null;
+	}
+
+	return ORDER.indexOf( column ) === ORDER.indexOf( item.stage ) + 1
+		? { label: `Move to ${ STAGES[ ORDER.indexOf( column ) ].label }` }
+		: null;
+};
+
+/**
+ * Drag a card one stage on. Agreed takes nothing, and nothing moves back, so
+ * those columns dim while a card is in the air.
+ */
+export const Dragging = {
+	render: function Render() {
+		const [ items, setItems ] = useState( COMPANIES );
+
+		return (
+			<Board
+				label="Companies by stage"
+				columns={ STAGES }
+				items={ items }
+				getItemColumn={ ( item ) => item.stage }
+				renderItem={ company }
+				dropFor={ dropFor }
+				onDrop={ ( item, column ) =>
+					setItems( ( prev ) =>
+						prev.map( ( one ) =>
+							one.id === item.id ? { ...one, stage: column } : one
+						)
+					)
+				}
+			/>
+		);
+	},
 };
 
 /**
