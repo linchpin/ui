@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/linchpin/ui/compare/v1.7.1...v1.8.0) (2026-12-11)
+
+
+### Features ✨
+
+* **LINCHPIN-6533:** Add DataViewsBoard, a kanban layout for DataViews free composition ([6813baa](https://github.com/linchpin/ui/commit/6813baa1e66881852af195b016eae7b023b9a3c5))
+* **LINCHPIN-6533:** Add DataViewsBoard, a kanban layout for DataViews free composition ([2a327bd](https://github.com/linchpin/ui/commit/2a327bdd6132329e168ac828d22a247d7db1725a))
+
 ## [1.7.1](https://github.com/linchpin/ui/compare/v1.7.0...v1.7.1) (2026-12-11)
 
 
