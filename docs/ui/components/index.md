@@ -19,6 +19,7 @@ Everything the package exports, and which part of the screen it owns.
 | `<FactList>` | Read-only label and value pairs. | `items`, `layout` |
 | `<StatusBadge>`, `<StatusBadges>` | A status as a toned pill: one vocabulary for every plugin. | `tone`, `description`, `quiet`, `size`, `isGoing` |
 | `<Checklist>` | Things to check, each leading with its status: what was found and what to do. | `items`, `statuses`, `marker`, `ordered`, `groups`, `sortByStatus`, `summary`, `isLoading` |
+| `<Board>`, `<BoardCard>` | Items in columns, a column for each stage: companies by how far along they are, work by where it is. Read only. | `columns`, `items`, `getItemColumn`, `renderItem`, `getItemHref`, `onClickItem`, `headingLevel`, `emptyLabel`, `isLoading` |
 | `<FeatureList>` | What something does: icon, name and sentence per line, with no tile around each. | `items`, `columns`, `headingLevel` |
 | `<LinchpinAdminLayout>` | The body: up to three columns — menu, work, help. | `nav`, `sidebar`, `label` |
 | `<SettingsCard>` | A section of a settings screen: heading, one sentence, controls. | `title`, `description`, `headingLevel`, `actions`, `size` |
@@ -434,6 +435,46 @@ for a label alone. `actions` takes more than one.
 		detail: check.detail,
 		action: check.fix && { label: check.fix.text, href: check.fix.url },
 	} ) ) }
+/>
+```
+
+### Boards
+
+`<Board>` lays items out in columns, a column for each stage they can be at: companies by how far
+along their onboarding is, tasks by where the work is. It is read only. `getItemColumn` reads which
+column an item is in from what is true about it, so a card is shown where it is and is never
+dragged there. An item whose column is not on the board is left off it.
+
+`columns` is `[ { key, label, description, preview } ]`, in order. A `description` sits under the
+heading, and `preview` shows that many cards with a button for the rest. Each heading carries the
+column's count, at `headingLevel` (2 unless you say otherwise). The columns share the width at a
+readable minimum, scroll sideways past it, and stack on a phone.
+
+A card is a link with `getItemHref` (an `AdminLink`, or `linkComponent`), a button with
+`onClickItem`, and plain content with neither. `renderItem` draws what is inside it, usually a
+`<BoardCard>`: a `title`, a muted `meta` line, `badges`, and a `footer` ruled off from the rest.
+Every part but the title is optional. A whole card is the link, so keep anything interactive out of
+it: no buttons, and no badge with a `description`, whose tooltip trigger is focusable.
+
+```jsx
+<Board
+	label="Companies by stage"
+	columns={ [
+		{ key: 'lead', label: 'Lead' },
+		{ key: 'discovery', label: 'Discovery' },
+		{ key: 'proposal', label: 'Proposal' },
+	] }
+	items={ companies }
+	getItemColumn={ ( company ) => company.stage }
+	getItemHref={ ( company ) => `admin.php?page=lp-onboarding&company=${ company.id }` }
+	renderItem={ ( company ) => (
+		<BoardCard
+			title={ company.name }
+			meta={ company.since }
+			badges={ <StatusBadge tone="info">Waiting on us</StatusBadge> }
+			footer={ `Next: ${ company.next }` }
+		/>
+	) }
 />
 ```
 

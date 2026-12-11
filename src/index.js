@@ -57,6 +57,7 @@ export {
 	sortChecklistItems,
 } from './components/checklist';
 export { default as MenuButton } from './components/menu-button';
+export { default as Board, BoardCard } from './components/board';
 
 export { default as SettingsSection } from './components/settings-section';
 export {
