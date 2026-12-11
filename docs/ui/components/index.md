@@ -540,6 +540,78 @@ link where it belongs, such as the next step in the `footer`.
 />
 ```
 
+### A board inside DataViews
+
+`<DataViewsBoard>` shows the rows of a DataViews view as a `<Board>`, so one screen can show the
+same rows as a table or as a board. It is a layout for DataViews' free composition (Gutenberg's
+"Layout custom" story): `<DataViews>` holds the view, and the board goes where
+`<DataViews.Layout />` would, between `DataViews.Search`, `FiltersToggle`, `FiltersToggled` and
+`ViewConfig` above and `DataViews.Footer` (or `Pagination`) below. Search, filters, sort, the
+fields picked under View options, and pages are then the same in both, because both read the one
+`view`. It takes the `data`, `fields` and `view` the `<DataViews>` around it takes and does not
+import `@wordpress/dataviews`, so a plugin uses its own copy. Never register a layout into
+DataViews' `VIEW_LAYOUTS`; that is not supported.
+
+- **Columns** are the field the view is grouped by (`view.groupBy.field`), or `columnField` when
+  the view is not grouped. Grouping a view groups its table too, so give `columnField` to keep the
+  table flat. The columns are that field's `elements` in order (reversed for a `desc` grouping),
+  with an element's `description` under its heading; a field with no elements gets a column for
+  each value the rows have. A row whose value is no column is left off the board.
+- **Cards** show the view's `titleField`, `mediaField` and `descriptionField` as a `<BoardCard>`'s
+  title, media and line beneath (unless the view's `showTitle`, `showMedia` or `showDescription`
+  is false), then each other field in `view.fields`, label beside value. Fields named in
+  `badgeFields` go in the badge row without their labels, so their `render` should draw the badge,
+  usually a `<StatusBadge>`, which the table shows too. A field with no value is left out, so a
+  computed field needs a `getValue`. A field is drawn with its own `render`, or as the label of the
+  element its value is, or as the value itself. DataViews formats a `date` field's value and the
+  board does not, so give one a `render`.
+- **Links, clicks and drops** are `<Board>`'s: `getItemHref`, `onClickItem`, `dropFor`, `onDrop`,
+  `preview` and `linkComponent`, which has to forward its ref. `dropFor` and `onDrop` are given the
+  column as the field's value, not as a column key.
+
+`<DataViewsBoardToggle>` is the switch: two compact buttons, Table and Board, the size of the ones
+DataViews puts beside its search. DataViews' own `LayoutSwitcher` lists only its built-in layouts,
+so the view keeps `type: 'table'`, and the screen holds which of the two shows, in its state or its
+address, and renders `<DataViews.Layout />` or `<DataViewsBoard>` to match.
+
+```jsx
+const [ layout, setLayout ] = useState( 'table' );
+const { data, paginationInfo } = useMemo(
+	() => filterSortAndPaginate( companies, view, fields ),
+	[ companies, view ]
+);
+
+<DataViews
+	data={ data }
+	fields={ fields }
+	view={ view }
+	onChangeView={ setView }
+	paginationInfo={ paginationInfo }
+	defaultLayouts={ { table: {} } }
+>
+	<div className="dataviews__view-actions">
+		<DataViews.Search />
+		<DataViews.FiltersToggle />
+		<DataViewsBoardToggle value={ layout } onChange={ setLayout } />
+		<DataViews.ViewConfig />
+	</div>
+	<DataViews.FiltersToggled className="dataviews-filters__container" />
+	{ 'board' === layout ? (
+		<DataViewsBoard
+			data={ data }
+			fields={ fields }
+			view={ view }
+			columnField="stage"
+			badgeFields={ [ 'waiting' ] }
+			getItemHref={ ( company ) => company.href }
+		/>
+	) : (
+		<DataViews.Layout />
+	) }
+	<DataViews.Footer />
+</DataViews>;
+```
+
 ### Features
 
 `<FeatureList>` says what something does, a line each: an icon, a name and a sentence. It has

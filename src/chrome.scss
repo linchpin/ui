@@ -1946,6 +1946,30 @@ $lp-aside-width: 300px;
 	font-size: var(--wpds-typography-font-size-sm);
 }
 
+// A DataViews board's other fields: label beside value, the labels in a
+// column of their own. The label and value are spans with a space between,
+// so a card that is a link reads them as two words; the grid drops the space.
+.lp-admin__board-card-fields {
+	display: grid;
+	grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+	gap: 2px var(--wpds-dimension-gap-sm);
+	margin-top: var(--wpds-dimension-gap-xs);
+	font-size: var(--wpds-typography-font-size-sm);
+}
+
+.lp-admin__board-card-field {
+	display: contents;
+}
+
+.lp-admin__board-card-field-label {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+}
+
+.lp-admin__board-card-field-value {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
 // A card that can be dragged to another column, and the one in the air.
 .lp-admin__board-card.is-draggable {
 	cursor: grab;
@@ -2003,4 +2027,23 @@ $lp-aside-width: 300px;
 
 .lp-admin__board-more {
 	align-self: center;
+}
+
+/*
+ * A board inside DataViews, in line with the search above it and the footer
+ * below, which DataViews pads the same.
+ */
+.lp-admin__dataviews-board {
+	padding-inline: var(--wpds-dimension-padding-2xl);
+	padding-bottom: var(--wpds-dimension-padding-lg);
+}
+
+/*
+ * The Table and Board switch beside a DataViews search: two compact buttons,
+ * the size of the ones DataViews puts there, side by side.
+ */
+.lp-admin__layout-toggle {
+	display: inline-flex;
+	flex: none;
+	gap: 2px;
 }
