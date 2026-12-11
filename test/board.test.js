@@ -1,0 +1,224 @@
+/**
+ * External dependencies
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+/**
+ * Internal dependencies
+ */
+import { Board, BoardCard } from '../src';
+
+const COLUMNS = [
+	{ key: 'lead', label: 'Lead' },
+	{ key: 'discovery', label: 'Discovery', description: 'Shared with them' },
+	{ key: 'proposal', label: 'Proposal' },
+];
+
+const COMPANIES = [
+	{ id: 1, name: 'Kestrel', stage: 'lead' },
+	{ id: 2, name: 'Harbor and Pine', stage: 'discovery' },
+	{ id: 3, name: 'Copperline', stage: 'lead' },
+	{ id: 4, name: 'Gone', stage: 'archived' },
+];
+
+const column = ( name ) => within( screen.getByRole( 'region', { name } ) );
+
+describe( 'Board', () => {
+	it( 'puts each item in its column, in the order given, with a count', () => {
+		render(
+			<Board
+				label="Companies by stage"
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+			/>
+		);
+
+		expect(
+			screen.getByRole( 'group', { name: 'Companies by stage' } )
+		).toBeInTheDocument();
+		expect(
+			column( 'Lead' )
+				.getAllByRole( 'listitem' )
+				.map( ( item ) => item.textContent )
+		).toEqual( [ 'Kestrel', 'Copperline' ] );
+		expect( column( 'Lead' ).getByText( '2' ) ).toBeInTheDocument();
+		expect(
+			column( 'Discovery' ).getByText( 'Harbor and Pine' )
+		).toBeInTheDocument();
+		expect(
+			column( 'Discovery' ).getByText( 'Shared with them' )
+		).toBeInTheDocument();
+	} );
+
+	it( 'leaves off an item whose column is not on the board', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+			/>
+		);
+
+		expect( screen.queryByText( 'Gone' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'says so in a column with nothing in it', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+				emptyLabel="No companies"
+			/>
+		);
+
+		expect(
+			column( 'Proposal' ).getByText( 'No companies' )
+		).toBeInTheDocument();
+		expect(
+			column( 'Proposal' ).queryByRole( 'list' )
+		).not.toBeInTheDocument();
+	} );
+
+	it( 'makes each card a link when it leads somewhere', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				getItemHref={ ( company ) =>
+					`/wp-admin/admin.php?page=lp-onboarding&company=${ company.id }`
+				}
+				renderItem={ ( company ) => company.name }
+			/>
+		);
+
+		expect(
+			screen.getByRole( 'link', { name: 'Harbor and Pine' } )
+		).toHaveAttribute(
+			'href',
+			'/wp-admin/admin.php?page=lp-onboarding&company=2'
+		);
+	} );
+
+	it( 'makes each card a button when it does something', async () => {
+		const onClickItem = vi.fn();
+
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				onClickItem={ onClickItem }
+				renderItem={ ( company ) => company.name }
+			/>
+		);
+
+		await userEvent.click(
+			screen.getByRole( 'button', { name: 'Copperline' } )
+		);
+
+		expect( onClickItem ).toHaveBeenCalledWith( COMPANIES[ 2 ] );
+	} );
+
+	it( 'is neither when a card only shows', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+			/>
+		);
+
+		expect( screen.queryByRole( 'link' ) ).not.toBeInTheDocument();
+		expect( screen.queryByRole( 'button' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'shows a preview of a long column, and the rest on request', async () => {
+		render(
+			<Board
+				columns={ [ { key: 'lead', label: 'Lead', preview: 1 } ] }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+			/>
+		);
+
+		expect( screen.getByText( 'Kestrel' ) ).toBeInTheDocument();
+		expect( screen.queryByText( 'Copperline' ) ).not.toBeInTheDocument();
+
+		await userEvent.click(
+			screen.getByRole( 'button', { name: 'Show all 2' } )
+		);
+
+		expect( screen.getByText( 'Copperline' ) ).toBeInTheDocument();
+		expect(
+			screen.getByRole( 'button', { name: 'Show the first 1' } )
+		).toHaveAttribute( 'aria-expanded', 'true' );
+	} );
+
+	it( 'shows placeholders, and no counts, while it loads', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ [] }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+				isLoading
+			/>
+		);
+
+		expect( column( 'Lead' ).getByRole( 'list' ) ).toHaveAttribute(
+			'aria-busy',
+			'true'
+		);
+		expect( column( 'Lead' ).queryByText( '0' ) ).not.toBeInTheDocument();
+		expect( screen.queryByText( 'Nothing here' ) ).not.toBeInTheDocument();
+	} );
+
+	it( 'gives its column headings the level asked for', () => {
+		render(
+			<Board
+				columns={ COLUMNS }
+				items={ COMPANIES }
+				getItemColumn={ ( company ) => company.stage }
+				renderItem={ ( company ) => company.name }
+				headingLevel={ 3 }
+			/>
+		);
+
+		expect(
+			screen.getByRole( 'heading', { level: 3, name: 'Lead' } )
+		).toBeInTheDocument();
+	} );
+} );
+
+describe( 'BoardCard', () => {
+	it( 'draws only the parts it is given', () => {
+		const { container } = render(
+			<BoardCard
+				title="Harbor and Pine"
+				meta="Discovery shared 3 days ago"
+				footer="Next: send the proposal"
+			/>
+		);
+
+		expect( screen.getByText( 'Harbor and Pine' ) ).toBeInTheDocument();
+		expect(
+			screen.getByText( 'Discovery shared 3 days ago' )
+		).toBeInTheDocument();
+		expect(
+			screen.getByText( 'Next: send the proposal' )
+		).toBeInTheDocument();
+		expect(
+			container.querySelector( '.lp-admin__board-card-badges' )
+		).toBeNull();
+	} );
+} );

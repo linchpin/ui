@@ -1585,3 +1585,154 @@ $lp-aside-width: 300px;
 	width: 100%;
 	height: var(--wpds-typography-line-height-md);
 }
+
+/*
+ * Boards: items in columns, a column for each stage. The columns share the
+ * width at a readable minimum and scroll sideways past it; on a phone they
+ * stack. Each card is a stat tile's surface on the column's weak one. Top
+ * level, like the checklist, so a board renders the same outside the frame.
+ */
+.lp-admin__board {
+	display: grid;
+	grid-auto-columns: minmax(16rem, 1fr);
+	grid-auto-flow: column;
+	gap: var(--wpds-dimension-gap-md);
+	align-items: start;
+	overflow-x: auto;
+	// Room for a sideways scrollbar under the columns, not over them.
+	padding-bottom: var(--wpds-dimension-padding-xs);
+
+	@media (max-width: #{ $lp-tablet - 1 }) {
+		grid-auto-columns: auto;
+		grid-auto-flow: row;
+	}
+}
+
+.lp-admin__board-column {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+	min-width: 0;
+	padding: var(--wpds-dimension-padding-md);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-weak);
+}
+
+.lp-admin__board-column-header {
+	display: flex;
+	align-items: baseline;
+	gap: var(--wpds-dimension-gap-sm);
+}
+
+.lp-admin__board-column-title {
+	margin: 0;
+	padding: 0;
+	font-size: var(--wpds-typography-font-size-md);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: var(--wpds-typography-line-height-md);
+	color: var(--wpds-color-foreground-content-neutral);
+}
+
+.lp-admin__board-column-count {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-sm);
+	font-variant-numeric: tabular-nums;
+}
+
+.lp-admin__board-column-description,
+.lp-admin__board-empty {
+	margin: 0;
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-sm);
+}
+
+.lp-admin__board-empty {
+	padding: var(--wpds-dimension-padding-lg) 0;
+	text-align: center;
+}
+
+.lp-admin__board-items {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lp-admin__board-item {
+	margin: 0;
+}
+
+.lp-admin__board-card {
+	// wp-admin has no global border-box; see the stat tile.
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	margin: 0;
+	padding: var(--wpds-dimension-padding-md);
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-strong);
+	color: var(--wpds-color-foreground-content-neutral);
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+
+	&:is(a, button) {
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--wpds-color-stroke-surface-neutral-strong);
+			color: var(--wpds-color-foreground-content-neutral);
+		}
+	}
+
+	&:focus {
+		box-shadow: none;
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 2px;
+	}
+}
+
+.lp-admin__board-card-title {
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+}
+
+.lp-admin__board-card-meta {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	font-size: var(--wpds-typography-font-size-sm);
+}
+
+.lp-admin__board-card-badges {
+	margin-top: var(--wpds-dimension-gap-xs);
+}
+
+.lp-admin__board-card-footer {
+	margin-top: var(--wpds-dimension-gap-sm);
+	padding-top: var(--wpds-dimension-padding-sm);
+	border-top: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	font-size: var(--wpds-typography-font-size-sm);
+}
+
+// A card still loading. The skeleton paints the column's own surface, so
+// it takes the cards' surface and border instead and keeps only its pulse.
+.lp-admin__board-placeholder {
+	box-sizing: border-box;
+	width: 100%;
+	height: 4.5rem;
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	border-radius: var(--wpds-border-radius-md);
+	background: var(--wpds-color-background-surface-neutral-strong);
+}
+
+.lp-admin__board-more {
+	align-self: center;
+}
