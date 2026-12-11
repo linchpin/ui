@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/linchpin/ui/compare/v1.5.0...v1.6.0) (2026-12-11)
+
+
+### Features ✨
+
+* **LINCHPIN-6512:** Let Board cards move between columns, and give BoardCard a logo ([52b10e0](https://github.com/linchpin/ui/commit/52b10e0489df320e0777deae64d6bc8592e80c1c))
+* **LINCHPIN-6512:** Let Board cards move between columns, and give BoardCard a logo ([72450f1](https://github.com/linchpin/ui/commit/72450f10a86e0f7f651738d2052afb6ff3233e12))
+
 ## [1.5.0](https://github.com/linchpin/ui/compare/v1.4.0...v1.5.0) (2026-12-11)
 
 
