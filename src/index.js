@@ -51,6 +51,12 @@ export {
 	statusTone,
 } from './components/status-badge';
 export {
+	default as AttentionMarker,
+	ATTENTION_TONES,
+	attentionRank,
+	attentionTone,
+} from './components/attention-marker';
+export {
 	default as Checklist,
 	CHECKLIST_STATUSES,
 	checklistSummary,

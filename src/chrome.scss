@@ -1385,6 +1385,168 @@ $lp-aside-width: 300px;
 }
 
 /*
+ * Attention markers: one icon beside the thing a problem is about, toned by
+ * the worst problem, opening a card that lists each problem and the step that
+ * fixes it. The `-weak` foregrounds are the saturated ones (see the stat
+ * tiles), so the icon reads by its colour on a white row. Top level, like the
+ * badges, so a marker in a modal still paints.
+ */
+.lp-admin__attention {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 2px;
+	margin: 0;
+	padding: 2px;
+	border: 0;
+	border-radius: var(--wpds-border-radius-sm);
+	background: none;
+	color: var(--wpds-color-foreground-content-caution-weak);
+	font: inherit;
+	font-size: var(--wpds-typography-font-size-sm);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	vertical-align: middle;
+	cursor: pointer;
+
+	svg {
+		fill: currentcolor;
+	}
+
+	&.is-error {
+		color: var(--wpds-color-foreground-content-error-weak);
+	}
+
+	&.is-warning {
+		color: var(--wpds-color-foreground-content-warning-weak);
+	}
+
+	&.is-info {
+		color: var(--wpds-color-foreground-content-info-weak);
+	}
+
+	&:hover,
+	&[data-popup-open] {
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+
+	&:focus {
+		box-shadow: none;
+		outline: none;
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+
+	// In a header, with the count in words: a pill in the tone, like a
+	// StatusBadge, with the icon in it.
+	&.has-summary {
+		gap: var(--wpds-dimension-gap-xs);
+		padding: var(--wpds-dimension-padding-xs) var(--wpds-dimension-padding-sm);
+		border-radius: var(--wpds-border-radius-lg);
+		background: var(--wpds-color-background-surface-caution);
+		color: var(--wpds-color-foreground-content-caution);
+		font-weight: var(--wpds-typography-font-weight-default);
+		line-height: var(--wpds-typography-line-height-sm);
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+
+		&.is-error {
+			background: var(--wpds-color-background-surface-error);
+			color: var(--wpds-color-foreground-content-error);
+		}
+
+		&.is-warning {
+			background: var(--wpds-color-background-surface-warning);
+			color: var(--wpds-color-foreground-content-warning);
+		}
+
+		&.is-info {
+			background: var(--wpds-color-background-surface-info);
+			color: var(--wpds-color-foreground-content-info);
+		}
+
+		&:hover,
+		&[data-popup-open] {
+			text-decoration: underline;
+		}
+	}
+}
+
+.lp-admin__attention-card {
+	max-width: 24rem;
+	padding: var(--wpds-dimension-padding-md);
+}
+
+.lp-admin__attention-heading {
+	margin: 0 0 var(--wpds-dimension-gap-sm);
+	font-size: var(--wpds-typography-font-size-md);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+	line-height: var(--wpds-typography-line-height-md);
+}
+
+.lp-admin__attention-items {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-md);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+// A dot in the item's tone, then what is wrong over the step that fixes it.
+.lp-admin__attention-item {
+	display: grid;
+	grid-template-columns: 8px 1fr;
+	column-gap: var(--wpds-dimension-gap-sm);
+	row-gap: 2px;
+	align-items: baseline;
+	margin: 0;
+
+	&::before {
+		content: "";
+		grid-row: 1;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--wpds-color-foreground-content-caution-weak);
+	}
+
+	&.is-error::before {
+		background: var(--wpds-color-foreground-content-error-weak);
+	}
+
+	&.is-warning::before {
+		background: var(--wpds-color-foreground-content-warning-weak);
+	}
+
+	&.is-info::before {
+		background: var(--wpds-color-foreground-content-info-weak);
+	}
+}
+
+.lp-admin__attention-label,
+.lp-admin__attention-action {
+	grid-column: 2;
+}
+
+.lp-admin__attention-action {
+	justify-self: start;
+	color: var(--wpds-color-foreground-interactive-brand);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+
+	&::after {
+		content: " →";
+	}
+}
+
+/*
  * Checklists: a status marker, then a label, what was found and what to do,
  * ruled off row by row with no box around each. Top level for the same reason
  * as the badges: a checklist in a modal renders outside the frame.
