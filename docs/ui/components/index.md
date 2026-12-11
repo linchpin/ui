@@ -18,6 +18,7 @@ Everything the package exports, and which part of the screen it owns.
 | `<StatTile>`, `<StatTiles>` | The counts above a list: filters, links or facts. | `value`, `label`, `detail`, `tone`, `href`, `onClick`, `isPressed`, `isLoading`, `footer` |
 | `<FactList>` | Read-only label and value pairs. | `items`, `layout` |
 | `<StatusBadge>`, `<StatusBadges>` | A status as a toned pill: one vocabulary for every plugin. | `tone`, `description`, `quiet`, `size`, `isGoing` |
+| `<AttentionMarker>` | What needs attention, as one toned icon beside the thing it is about, opening a card with each problem and the step that fixes it. | `items`, `label`, `showSummary` |
 | `<Checklist>` | Things to check, each leading with its status: what was found and what to do. | `items`, `statuses`, `marker`, `ordered`, `groups`, `sortByStatus`, `summary`, `isLoading` |
 | `<Board>`, `<BoardCard>` | Items in columns, a column for each stage: companies by how far along they are, work by where it is. Read only, or draggable between columns where the caller says a move means something. | `columns`, `items`, `getItemColumn`, `renderItem`, `getItemHref`, `onClickItem`, `dropFor`, `onDrop`, `headingLevel`, `emptyLabel`, `isLoading`; the card's `title`, `media`, `meta`, `badges`, `footer` |
 | `<FeatureList>` | What something does: icon, name and sentence per line, with no tile around each. | `items`, `columns`, `headingLevel` |
@@ -389,6 +390,50 @@ for more than one.
 	<StatusBadge tone="caution">2 updates</StatusBadge>
 	<StatusBadge tone="info" isGoing>Nightly run</StatusBadge>
 </StatusBadges>
+```
+
+### Attention markers
+
+`<AttentionMarker>` puts a row's problems beside its name instead of in a column of their own
+(the client with no account owner, the site that stopped reporting), and replaces a header
+badge that only says how many there are. It is one small icon in the colour of the worst
+problem. Resting the pointer on it, or pressing it, opens a card listing every problem, worst
+first, each with the step that fixes it as a link to where that is done. Screen readers hear
+the list as the marker's name. With nothing to report it renders nothing, so a list of healthy
+rows stays quiet.
+
+Each item is `{ key, label, tone, action, href }`. `label` says what is wrong; `tone` is one of
+`error`, `warning`, `caution` or `info` (`ATTENTION_TONES`, most pressing first), and
+StatusBadge's aliases work, with anything else read as `caution`. `action` and `href` say what
+to do and where; the link is an `AdminLink`, so it stays on the screen under an `AdminRouter`,
+and without `action` it reads "Fix it". An item with no `href` is only described.
+
+In a row the icon carries the count when there is more than one item. `showSummary` says the
+count in words instead ("2 things need attention"), as a toned pill, for a page header.
+
+`attentionRank( items )` turns a row's problems into a number to sort by: the worst tone first,
+then how many. `attentionTone( items )` is the worst tone alone, or `''`.
+
+```jsx
+<AttentionMarker
+	showSummary
+	items={ [
+		{
+			key: 'owner',
+			label: 'No account owner yet',
+			tone: 'error',
+			action: 'Make someone the account owner',
+			href: clientUrl( client.id, 'people' ),
+		},
+		{
+			key: 'billing',
+			label: '1 active package has no billing contact',
+			tone: 'caution',
+			action: 'Set a billing contact',
+			href: clientUrl( client.id, 'packages' ),
+		},
+	] }
+/>
 ```
 
 ### Checklists
