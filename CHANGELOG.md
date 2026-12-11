@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/linchpin/ui/compare/v1.4.0...v1.5.0) (2026-12-11)
+
+
+### Features ✨
+
+* **LINCHPIN-6514:** Add a read-only Board for admin screens ([5a64251](https://github.com/linchpin/ui/commit/5a64251832a84ed284bf94f942180a2b3f097867))
+* **LINCHPIN-6514:** Add a read-only Board for admin screens ([d4dbec9](https://github.com/linchpin/ui/commit/d4dbec98724bb53fe908248a21e076bb1a86a0ad))
+
 ## [1.4.0](https://github.com/linchpin/ui/compare/v1.3.0...v1.4.0) (2026-12-06)
 
 
