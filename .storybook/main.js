@@ -54,6 +54,7 @@ export default {
 					'@wordpress/admin-ui',
 					'@wordpress/components',
 					'@wordpress/data',
+					'@wordpress/dataviews',
 					'@wordpress/element',
 					'@wordpress/i18n',
 					'@wordpress/icons',
