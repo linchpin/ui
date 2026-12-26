@@ -10,7 +10,6 @@ import { external, link, lock, trash } from '@wordpress/icons';
 import {
 	AboutLinchpinCard,
 	DangerZone,
-	defineBrand,
 	FeatureListCard,
 	HelpCard,
 	LinchpinAdminFooter,
@@ -21,26 +20,7 @@ import {
 	LinchpinBreadcrumbs,
 	SettingsCard,
 } from '@linchpinagency/ui';
-
-const PLUGIN = { name: 'Psst', slug: 'psst', version: '2.1.0' };
-
-/*
- * No `defineBrand()` call, and that is the example.
- *
- * A plugin that names no brand inherits Linchpin's own — a Linchpin blue bar
- * with black ink under it — which is what a new plugin looks like on the day
- * it is scaffolded and what most of these stories should therefore show. The
- * branded stories at the bottom are where a plugin's own palette gets
- * demonstrated.
- */
-const LINCHPIN_BRAND = undefined;
-
-/** Psst's own palette, for the story that shows a plugin branding itself. */
-const PSST_BRAND = defineBrand( {
-	primary: '#318873',
-	deep: '#082318',
-	deepEnd: '#164a3b',
-} );
+import { PSST, unbranded } from './products';
 
 const NAVIGATION = {
 	items: [
@@ -68,40 +48,13 @@ const HOW_IT_WORKS = [
 ];
 
 /**
- * A stand-in for the plugin's own mark.
- *
- * It paints from the brand's custom properties rather than a hex of its own,
- * so it follows whichever brand the story mounts.
- *
- * @return {Element} The mark.
- */
-function PluginLogo() {
-	return (
-		<svg viewBox="0 0 120 32" aria-hidden="true" focusable="false">
-			<rect
-				width="120"
-				height="32"
-				rx="6"
-				fill="var( --lp-brand-primary )"
-			/>
-			<text
-				x="12"
-				y="22"
-				fontFamily="system-ui, sans-serif"
-				fontSize="16"
-				fontWeight="700"
-				fill="var( --lp-brand-deep )"
-			>
-				psst
-			</text>
-		</svg>
-	);
-}
-
-/**
  * The whole screen, as a plugin composes it. This is the arrangement the
  * library exists to stop three plugins from rebuilding — and the header is
  * core's `Page`, not ours.
+ *
+ * It is Psst's screen, in Psst's logo and palette. Nothing below the top bar
+ * is told about the color: `primary` seeds the design system, so the buttons,
+ * the tab strip and the card icons follow it.
  */
 export default {
 	title: 'Chrome/Admin screen',
@@ -117,32 +70,25 @@ export default {
 
 /**
  * @param {Object}  props           Props.
- * @param {Object}  [props.brand]   The plugin's brand. Omit for Linchpin's own.
+ * @param {Object}  [props.product] Who the screen belongs to. Psst by default.
  * @param {boolean} [props.status]  Show the platform status dot.
  * @param {boolean} [props.sidebar] Render the help column.
  * @param {boolean} [props.crumbs]  Swap the title for a breadcrumb trail.
- * @param {boolean} [props.logo]    Give the plugin a logo.
  * @param {boolean} [props.danger]  Render the danger zone under the settings.
  * @return {Element} A composed screen.
  */
 function Screen( {
-	brand = LINCHPIN_BRAND,
+	product = PSST,
 	status = false,
 	sidebar = true,
 	crumbs = false,
-	logo = true,
 	danger = false,
 } ) {
 	return (
 		<LinchpinAdminFrame
-			plugin={ PLUGIN }
-			brand={ brand }
-			topBar={
-				<LinchpinAdminTopBar
-					logo={ logo ? <PluginLogo /> : undefined }
-					status={ status }
-				/>
-			}
+			plugin={ product.plugin }
+			brand={ product.brand }
+			topBar={ <LinchpinAdminTopBar status={ status } /> }
 		>
 			<LinchpinAdminPage
 				subTitle="One-time secrets, encrypted in the browser. The server never sees the contents, and neither does this screen."
@@ -256,22 +202,17 @@ export const WithoutSidebar = {
 	render: () => <Screen sidebar={ false } />,
 };
 
+/**
+ * What a new plugin looks like on the day it is scaffolded. With no logo the
+ * bar sets the plugin's name, and with no `defineBrand()` call the chrome
+ * paints in Linchpin's own colors.
+ */
 export const WithoutPluginLogo = {
-	name: 'Without a plugin logo (name fallback)',
-	render: () => <Screen logo={ false } />,
+	name: 'Without a logo or brand (name fallback)',
+	render: () => <Screen product={ unbranded( PSST ) } />,
 };
 
 export const WithDangerZone = {
 	name: 'With a danger zone',
 	render: () => <Screen danger />,
-};
-
-/**
- * The same screen once the plugin names a brand. Nothing below the top bar
- * was told about the colour: `primary` seeds the design system, so the
- * buttons, the tab strip and the card icons follow it.
- */
-export const BrandedPsst = {
-	name: 'Branded by the plugin (Psst)',
-	render: () => <Screen brand={ PSST_BRAND } danger />,
 };
