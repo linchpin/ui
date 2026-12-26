@@ -18,7 +18,6 @@ import { useState } from '@wordpress/element';
  * Internal dependencies
  */
 import {
-	defineBrand,
 	HelpCard,
 	LinchpinAdminFrame,
 	LinchpinAdminLayout,
@@ -26,20 +25,7 @@ import {
 	LinchpinAdminPage,
 	LinchpinAdminTopBar,
 } from '@linchpinagency/ui';
-
-const PLUGIN = { name: 'Mantle', slug: 'mantle', version: '2.21.1' };
-
-/*
- * Mantle's own palette, shown in one story at the bottom. The rest of this
- * file leaves `brand` unset, so the screens render in Linchpin's own colours
- * — a blue bar, black ink — which is what the shape looks like before a
- * plugin has chosen anything, and the part worth reviewing here.
- */
-const MANTLE_BRAND = defineBrand( {
-	primary: '#c4009b',
-	deep: '#c4009b',
-	deepEnd: '#7d2bd6',
-} );
+import { MANTLE, unbranded } from './products';
 
 const SECTIONS = [
 	{ name: 'dashboard', label: 'Dashboard', href: '#dashboard', icon: grid },
@@ -92,7 +78,7 @@ function ClientCard() {
 						textTransform: 'uppercase',
 					} }
 				>
-					Vinfen
+					Example Client
 				</span>
 			</CardBody>
 		</Card>
@@ -129,14 +115,14 @@ export default {
  * @param {Object}  props           Props.
  * @param {string}  [props.start]   The section to open on.
  * @param {boolean} [props.aside]   Render the help column as well.
- * @param {Object}  [props.brand]   The plugin's brand. Omit for Linchpin's own.
+ * @param {Object}  [props.product] Who the screen belongs to. Mantle by default.
  * @param {boolean} [props.grouped] Sort the menu into headed groups.
  * @return {Element} The screen.
  */
 function Screen( {
 	start = 'security',
 	aside = false,
-	brand,
+	product = MANTLE,
 	grouped = false,
 } ) {
 	const [ current, setCurrent ] = useState( start );
@@ -145,8 +131,8 @@ function Screen( {
 
 	return (
 		<LinchpinAdminFrame
-			plugin={ PLUGIN }
-			brand={ brand }
+			plugin={ product.plugin }
+			brand={ product.brand }
 			topBar={ <LinchpinAdminTopBar status /> }
 		>
 			<LinchpinAdminLayout
@@ -232,11 +218,11 @@ export const MenuAndHelpColumn = {
 };
 
 /**
- * The same menu once the plugin names a brand. The selected row, the toggles
- * and the save button all follow `primary`; only the top bar reads `deep` and
- * `deepEnd`.
+ * The same menu before the plugin names a brand: the selected row, the toggles
+ * and the save button fall back to Linchpin's own colors, and the top bar to
+ * the plugin's name.
  */
-export const BrandedMantle = {
-	name: 'Branded by the plugin (Mantle)',
-	render: () => <Screen start="plugins" brand={ MANTLE_BRAND } />,
+export const Unbranded = {
+	name: 'Without a logo or brand (name fallback)',
+	render: () => <Screen start="plugins" product={ unbranded( MANTLE ) } />,
 };

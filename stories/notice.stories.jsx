@@ -7,46 +7,12 @@ import { Button } from '@wordpress/components';
  * Internal dependencies
  */
 import {
-	defineBrand,
 	LinchpinAdminFrame,
 	LinchpinAdminTopBar,
 	LinchpinGlobalNotices,
 	LinchpinNotice,
 } from '@linchpinagency/ui';
-
-const PLUGIN = { name: 'Mantle', slug: 'mantle', version: '3.3.0' };
-
-const MANTLE_BRAND = defineBrand( {
-	primary: '#c900ae',
-	deep: '#c900ae',
-	deepEnd: '#7d58c6',
-} );
-
-/**
- * Mantle's mark, white, as a plugin passes its own to `icon`.
- *
- * @return {Element} The mark.
- */
-const MantleMark = () => (
-	<svg viewBox="0 0 298.94 331.59" xmlns="http://www.w3.org/2000/svg">
-		<g fill="#fff">
-			<polygon
-				opacity="0.7"
-				points="149.48 208.42 0.03 171.06 0.03 223.72 149.48 261.08 298.94 223.72 298.94 171.06 149.48 208.42"
-			/>
-			<polygon points="149.48 137.77 0.03 100.41 0.03 153.07 149.48 190.43 298.94 153.07 298.94 100.41 149.48 137.77" />
-			<polygon
-				opacity="0.4"
-				points="149.48 278.93 0.03 241.56 0.03 294.22 149.48 331.59 298.94 294.22 298.94 241.56 149.48 278.93"
-			/>
-			<polygon points="219.31 16.49 217.6 18.11 221.98 22.89 210.27 33.94 217.55 33.94 202.98 48.51 213.58 48.51 178.48 84.93 198.35 79.63 132.79 134.6 112.26 158.44 160.6 177.64 298.89 100.38 219.31 16.49" />
-			<polygon
-				opacity="0.6"
-				points="90.3 1.66 94.05 5.08 89.48 11.58 95.49 12.49 93.89 18.86 98.7 17.04 85.47 35.25 99.5 50.28 138.36 62.11 112.72 92.62 108.9 117.73 99.85 125.67 0 100.43 90.3 1.66"
-			/>
-		</g>
-	</svg>
-);
+import { MANTLE, MantleMark } from './products';
 
 /**
  * One shape for every message a Linchpin plugin raises.
@@ -68,7 +34,7 @@ export default {
 		( Story, { parameters } ) => (
 			<div className="sb-wpcontent">
 				<LinchpinAdminFrame
-					plugin={ PLUGIN }
+					plugin={ MANTLE.plugin }
 					brand={ parameters.brand }
 				>
 					<div
@@ -118,8 +84,8 @@ export const TintedBanner = {
 		( Story ) => (
 			<div className="sb-wpcontent">
 				<LinchpinAdminFrame
-					plugin={ PLUGIN }
-					brand={ MANTLE_BRAND }
+					plugin={ MANTLE.plugin }
+					brand={ MANTLE.brand }
 					topBar={ <LinchpinAdminTopBar /> }
 				>
 					<Story />
@@ -194,7 +160,7 @@ export const GlobalNoticesStrip = {
  * right-hand column; the situation reads down the left.
  */
 export const Question = {
-	parameters: { brand: MANTLE_BRAND },
+	parameters: { brand: MANTLE.brand },
 	render: () => (
 		<LinchpinNotice
 			icon={ <MantleMark /> }
