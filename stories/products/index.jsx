@@ -54,8 +54,8 @@ export const MantleMark = () => <img src={ mantleMark } alt="" />;
 
 /**
  * Linchpin Blocks has a mark and no wordmark, so its bar sets the name in
- * type beside it. The mark is Linchpin blue in the plugin's source and
- * painted white on the bar, which is the same blue.
+ * type beside it. The mark is the white variant of `blocks-logo` in the Figma
+ * brand file, because the bar is the same blue as the blue one.
  *
  * @return {Element} The logo.
  */
@@ -66,7 +66,11 @@ const LinchpinBlocksLogo = () => (
 	</span>
 );
 
-/** From linchpin/linchpin-blocks: `src/admin/brand.js`, and `logo` in `src/utils/icons.js`. */
+/**
+ * From linchpin/linchpin-blocks: `src/admin/brand.js`. The mark is its
+ * `assets/img/linchpin-blocks-logo-white.svg`, the same artwork as Figma
+ * O78uQ8sRE44ZwAjRYHSrZI, node 18266:634.
+ */
 export const LINCHPIN_BLOCKS = {
 	plugin: {
 		name: 'Linchpin Blocks',
