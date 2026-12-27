@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.1](https://github.com/linchpin/ui/compare/v1.8.0...v1.8.1) (2026-12-26)
+
+
+### Documentation 📚
+
+* **NO-TASK:** Show real product logos and palettes in Storybook ([0d94eaa](https://github.com/linchpin/ui/commit/0d94eaab099f364037ff2600802373631ac06d48))
+* **NO-TASK:** Show real product logos and palettes in Storybook ([7ba02ed](https://github.com/linchpin/ui/commit/7ba02edc632daacefb63cf25c3e033d2ef5aff36))
+* **NO-TASK:** Use the new Linchpin Blocks logo in Storybook ([7ce72c1](https://github.com/linchpin/ui/commit/7ce72c1a15f5c95f96bac052b677815ce03a0de3))
+
 ## [1.8.0](https://github.com/linchpin/ui/compare/v1.7.1...v1.8.0) (2026-12-11)
 
 
